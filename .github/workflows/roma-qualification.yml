@@ -1,27 +1,27 @@
 name: Roma qualification
 
 on:
-  pull_request:
-    branches: [main]
-    types: [ready_for_review, synchronize]
+  push:
+    branches: [ci/roma-qualification]
+    paths: [.github/roma-qualification/activate]
 
 permissions:
   contents: read
 
 concurrency:
-  group: roma-qualification-${{ github.event.pull_request.number }}
+  group: roma-qualification-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   roma:
     name: Roma alpha.4 on Boston
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/roma-qualification' && !github.event.pull_request.draft }}
+    if: ${{ github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
     runs-on: boston-linux-x64-roma-ci
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Mint Roma release-read token
         id: roma_read
@@ -63,6 +63,7 @@ jobs:
           build-args: //docs/...
           test-args: //docs/...
       - name: Roma build and test //smoke/...
+        if: ${{ !cancelled() && steps.environment.outcome == 'success' }}
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab # roma-v0.1.0
         env:
           HOME: ${{ steps.environment.outputs.home }}
@@ -89,7 +90,7 @@ jobs:
           products=roma-out/bin
           missing=0
           : > "$manifest"
-          for artifact in docs/aion.md.generated docs/sql.md.generated smoke/aion.txt smoke/sql.txt; do
+          for artifact in docs/aion.md.generated docs/sql.md.generated smoke/typescript.txt smoke/rust.txt; do
             if [[ ! -f "$products/$artifact" ]]; then
               echo "::error::Missing product $artifact"
               missing=1
@@ -109,13 +110,13 @@ jobs:
   bazel:
     name: Bazel baseline and comparison on Boston
     needs: roma
-    if: ${{ always() && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/roma-qualification' && !github.event.pull_request.draft }}
+    if: ${{ always() && github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
     runs-on: boston-linux-x64-tbzl
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: bazel-contrib/setup-bazel@0.10.0
         with:
@@ -130,8 +131,10 @@ jobs:
           scratch=$(mktemp -d "$RUNNER_TEMP/bazel-qualification.XXXXXX")
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
           bazel=(bazel "--output_user_root=$scratch")
-          "${bazel[@]}" test //docs/... --test_output=errors
-          "${bazel[@]}" test //smoke/... --test_output=errors --show_result=1
+          result=0
+          "${bazel[@]}" test //docs/... --test_output=errors || result=$?
+          "${bazel[@]}" test //smoke/... --test_output=errors --show_result=1 || result=$?
+          exit "$result"
       - name: Capture bazel qualification evidence
         if: always()
         shell: bash
@@ -143,7 +146,7 @@ jobs:
           products=bazel-bin
           missing=0
           : > "$manifest"
-          for artifact in docs/aion.md.generated docs/sql.md.generated smoke/aion.txt smoke/sql.txt; do
+          for artifact in docs/aion.md.generated docs/sql.md.generated smoke/typescript.txt smoke/rust.txt; do
             if [[ ! -f "$products/$artifact" ]]; then
               echo "::error::Missing product $artifact"
               missing=1

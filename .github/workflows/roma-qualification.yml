@@ -110,7 +110,7 @@ jobs:
   bazel:
     name: Bazel baseline and comparison on Boston
     needs: roma
-    if: ${{ always() && github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
     runs-on: boston-linux-x64-tbzl
     timeout-minutes: 60
     steps:
@@ -118,7 +118,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: bazel-contrib/setup-bazel@0.10.0
+      - uses: bazel-contrib/setup-bazel@bbf8fe8b219f642c7f8bc673215f28eb1d9dec51
         with:
           bazelisk-cache: false
           disk-cache: false
@@ -130,10 +130,11 @@ jobs:
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/bazel-qualification.XXXXXX")
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
-          bazel=(bazel "--output_user_root=$scratch")
+          bazel=(bazel --nosystem_rc --nohome_rc "--output_user_root=$scratch")
+          flags=(--remote_cache= --remote_executor= --jobs=4)
           result=0
-          "${bazel[@]}" test //docs/... --test_output=errors || result=$?
-          "${bazel[@]}" test //smoke/... --test_output=errors --show_result=1 || result=$?
+          "${bazel[@]}" test "${flags[@]}" //docs/... --test_output=errors || result=$?
+          "${bazel[@]}" test "${flags[@]}" //smoke/... --test_output=errors --show_result=1 || result=$?
           exit "$result"
       - name: Capture bazel qualification evidence
         if: always()

@@ -32,6 +32,10 @@ jobs:
           owner: tomato-bazel
           repositories: roma
           permission-contents: read
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Isolate Roma from Bazel and host caches
         id: environment
         shell: bash
@@ -40,7 +44,8 @@ jobs:
           scratch=$(mktemp -d "$RUNNER_TEMP/roma-qualification.XXXXXX")
           mkdir "$scratch/home" "$scratch/bin"
           ln -s "$(command -v gh)" "$scratch/bin/gh"
-          isolated_path="$scratch/bin:/usr/bin:/bin"
+          test -x "$JAVA_HOME/bin/javac"
+          isolated_path="$scratch/bin:$JAVA_HOME/bin:/usr/bin:/bin"
           if PATH="$isolated_path" command -v bazel || PATH="$isolated_path" command -v bazelisk; then
             echo "::error::Bazel must be absent from the Roma PATH."
             exit 1
@@ -51,16 +56,20 @@ jobs:
         env:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
+          CC: /usr/bin/gcc
+          ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
-          version: v0.1.0-alpha.4
-          source: 2762ac4ccdffc9b9662a9b34afc92912874e0025
-          sha256: 34f5303bb65e19a06579f9d29842d399a93a7c680e5688c71bf6c1ccec5dfbc1
+          version: v0.1.0-alpha.5
+          source: 195f0694611e39d8be03514db83fa962baf196d5
+          sha256: eba5d5a3fe09b42e2e9200620c02efe97bfedfb328fa0e2928051f734eb03726
           release-token: ${{ steps.roma_read.outputs.token }}
           resolve-native-modules: 'true'
           registries: |
             https://registry.tbzl.dev
             https://bcr.bazel.build
-          build-args: //docs/...
+          build-args: |
+            --jobs=2
+            //docs/...
           test-args: //docs/...
       - name: Roma build and test //smoke/...
         if: ${{ !cancelled() && steps.environment.outcome == 'success' }}
@@ -68,16 +77,20 @@ jobs:
         env:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
+          CC: /usr/bin/gcc
+          ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
-          version: v0.1.0-alpha.4
-          source: 2762ac4ccdffc9b9662a9b34afc92912874e0025
-          sha256: 34f5303bb65e19a06579f9d29842d399a93a7c680e5688c71bf6c1ccec5dfbc1
+          version: v0.1.0-alpha.5
+          source: 195f0694611e39d8be03514db83fa962baf196d5
+          sha256: eba5d5a3fe09b42e2e9200620c02efe97bfedfb328fa0e2928051f734eb03726
           release-token: ${{ steps.roma_read.outputs.token }}
           resolve-native-modules: 'true'
           registries: |
             https://registry.tbzl.dev
             https://bcr.bazel.build
-          build-args: //smoke/...
+          build-args: |
+            --jobs=2
+            //smoke/...
           test-args: //smoke/...
       - name: Capture roma qualification evidence
         if: always()
@@ -131,7 +144,7 @@ jobs:
           scratch=$(mktemp -d "$RUNNER_TEMP/bazel-qualification.XXXXXX")
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
           bazel=(bazel --nosystem_rc --nohome_rc "--output_user_root=$scratch")
-          flags=(--remote_cache= --remote_executor= --jobs=4)
+          flags=(--remote_cache= --remote_executor= --jobs=2)
           result=0
           "${bazel[@]}" test "${flags[@]}" //docs/... --test_output=errors || result=$?
           "${bazel[@]}" test "${flags[@]}" //smoke/... --test_output=errors --show_result=1 || result=$?

@@ -41,6 +41,20 @@ aion_emit_toolchain(
     render_fn = "Polyglot.Typescript.OfLir.render",
 )
 
+# TypeScript with erasable syntax only, for Node's built-in type stripping and
+# `tsc --erasableSyntaxOnly`. `enumDecl` renders as a `const` object plus a
+# union type of its values instead of `enum`; everything else matches
+# typescript_aion_emit_toolchain. Select it by label: it has no bare-language
+# shortcut. Requires Atlas 0.3.6 or later.
+aion_emit_toolchain(
+    name = "typescript_erasable_aion_emit_toolchain",
+    atlas = "//lean:atlas",
+    checked_render_fn = "Polyglot.Typescript.OfLir.renderCheckedErasable",
+    import_module = "Polyglot.Typescript",
+    language = "typescript",
+    render_fn = "Polyglot.Typescript.OfLir.renderErasable",
+)
+
 # Rust projection toolchain. `aion_emit(target = "rust")` resolves here.
 #
 # `_BARE_LANGUAGE_SHORTCUTS` in aion.bzl has advertised "rust", "sql" and

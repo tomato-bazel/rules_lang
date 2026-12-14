@@ -4,6 +4,47 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
+## Unreleased — TypeScript renderer fixes (requires Atlas 0.3.6)
+
+The built-in TypeScript renderer lives in the private Polyglot source and ships
+in the atlas, so these fixes take effect when `//lean:atlas.bzl` pins Atlas
+0.3.6. They change emitted TypeScript; regenerate committed copies of it.
+
+- **String literals are escaped.** `Lir.Expr.str` values were written verbatim
+  between single quotes, so a newline, carriage return, tab, other control
+  character, quote, or backslash produced invalid TypeScript. The renderer now
+  escapes the characters TypeScript's own emitter escapes: `\\`, `\'`, the
+  named escapes `\b`, `\t`, `\n`, `\v`, `\f`, and `\r`, and `\uXXXX` for the
+  other C0 controls (including NUL), U+0085, U+2028, and U+2029. Enum values
+  and module specifiers get the same escaping. Strings that need no escape
+  render exactly as before.
+- **Interface members are indented.** Members of an `interfaceDecl`, including
+  their doc comments, rendered at column 0. They are now indented four spaces,
+  with each doc comment aligned to the member it documents.
+- **An erasable alternative to `enum`.** `enumDecl` still renders as
+  `export enum` by default. Node's type stripping (the default in Node 22.18
+  and later) and `tsc --erasableSyntaxOnly` reject `enum`, so the new
+  `//polyglot:typescript_erasable_aion_emit_toolchain` renders it as a `const`
+  object plus a union type with the same name:
+
+  ```ts
+  export const Decision = {
+      ALLOW: 'allow',
+      DENY: 'deny',
+  } as const;
+  export type Decision = (typeof Decision)[keyof typeof Decision];
+  ```
+
+  The default is unchanged because an existing downstream consumer of
+  `enumDecl` checks the rendered `export enum` against a hand-written one.
+  The const form differs at the type level: `Decision.ALLOW`
+  is not a type, and a plain `'allow'` string is assignable to `Decision`.
+  Select the erasable toolchain by label in `aion_emit(target = ...)`.
+
+`//smoke:typescript_regressions_test` and
+`//smoke:typescript_regressions_erasable_test` compare both toolchains' output
+with exact golden files.
+
 ## 0.5.0 — the Lean toolchain registration is dev-scoped (consumers stop paying for it)
 
 `register_toolchains("@rules_lang_lake//:lean_toolchain_def")` was at module

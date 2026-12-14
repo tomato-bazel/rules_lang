@@ -26,6 +26,8 @@ need no root-only override.
   specification-to-source generation through the compiled atlas. Built-in emit
   toolchains cover Rust and TypeScript subsets; other languages need explicit
   custom toolchains. Checked lowering failures stop emission with a nonzero status.
+  `//polyglot:typescript_erasable_aion_emit_toolchain` emits only erasable
+  TypeScript syntax (no `enum`), so Node's built-in type stripping can run it.
 - `polyglot/sql.bzl`: SQL parse rules and the PostgreSQL toolchain type; consumers
   provide their parser implementation through `rules_postgres`.
 - `rules/aion.bzl`: compatibility entry point for existing users.

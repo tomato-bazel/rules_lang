@@ -4,11 +4,11 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
-## Unreleased — TypeScript renderer fixes (requires Atlas 0.3.6)
+## 0.7.0 — TypeScript renderer fixes (atlas-v0.3.6)
 
 The built-in TypeScript renderer lives in the private Polyglot source and ships
-in the atlas, so these fixes take effect when `//lean:atlas.bzl` pins Atlas
-0.3.6. They change emitted TypeScript; regenerate committed copies of it.
+in the atlas, so `//lean:atlas.bzl` now pins Atlas 0.3.6 (`atlas-v0.3.6`).
+These fixes change emitted TypeScript; regenerate committed copies of it.
 
 - **String literals are escaped.** `Lir.Expr.str` values were written verbatim
   between single quotes, so a newline, carriage return, tab, other control

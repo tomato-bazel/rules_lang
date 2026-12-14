@@ -4,11 +4,12 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
-## Unreleased — built-in Python target
+## 0.6.0 — built-in Python target
 
 `aion_emit(target = "python", ...)` now works without a custom toolchain.
 Until now, `"python"` was not in `_BARE_LANGUAGE_SHORTCUTS` and no Python
 toolchain existed. It now resolves to `//polyglot:python_aion_emit_toolchain`.
+This release also requires rules_lean 0.7.2 (0.5.2 required 0.7.1).
 
 - **The lowering ships as source.** The prebuilt atlas (`atlas-v0.3.5`) carries
   TypeScript, Java, and Rust lowerings but no Python one, so

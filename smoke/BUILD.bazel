@@ -1,3 +1,4 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
 load("@rules_lean//lean:lean.bzl", "lean_binary", "lean_library")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//polyglot:aion.bzl", "aion_emit", "aion_emit_toolchain", "aion_spec")
@@ -11,6 +12,14 @@ lean_library(
     srcs = ["Smoke.lean"],
     deps = ["//lean:atlas"],
 )
+
+# The built-in languages. TypeScript and Rust lower through the released compiled
+# Atlas alone; Python through //lean:python, compiled against it.
+_LANGUAGES = [
+    "typescript",
+    "rust",
+    "python",
+]
 
 # Consumer fixtures import only the released compiled Atlas, never engine sources.
 [
@@ -33,10 +42,7 @@ lean_library(
         spec = ":valid_spec",
         target = language,
     )
-    for language in [
-        "typescript",
-        "rust",
-    ]
+    for language in _LANGUAGES
 ]
 
 [
@@ -45,27 +51,22 @@ lean_library(
         spec = ":" + case + "_spec",
         toolchain = "//polyglot:" + language + "_aion_emit_toolchain",
     )
-    for language in [
-        "typescript",
-        "rust",
-    ]
+    for language in _LANGUAGES
     for case in [
         "valid",
         "wrong",
     ]
 ]
 
+# The toolchain forwards the lowering it uses as LeanInfo, as in aion_emit.
 [
     lean_binary(
         name = language + "_" + case,
         srcs = [":" + language + "_" + case + "_main"],
         entry = language + "_" + case + "_main.lean",
-        deps = ["//lean:atlas"],
+        deps = ["//polyglot:" + language + "_aion_emit_toolchain"],
     )
-    for language in [
-        "typescript",
-        "rust",
-    ]
+    for language in _LANGUAGES
     for case in [
         "valid",
         "wrong",
@@ -96,15 +97,40 @@ lean_binary(
 py_test(
     name = "checked_emission_test",
     srcs = ["checked_emission_test.py"],
-    data = [":" + language + "_" + case for language in [
-        "typescript",
-        "rust",
-    ] for case in [
+    data = [":" + language + "_" + case for language in _LANGUAGES for case in [
         "valid",
         "wrong",
     ]] + [
         ":legacy",
-        ":rust_output",
-        ":typescript_output",
-    ],
+    ] + [":" + language + "_output" for language in _LANGUAGES],
+)
+
+# A contract in the shape real specs take (constants, documented records, an
+# enum, an alias, a private name), emitted with the bare `target = "python"`.
+aion_spec(
+    name = "contract_spec",
+    srcs = ["CheckedSpec.lean"],
+    module = "CheckedSpec",
+    symbol = "contract",
+)
+
+aion_emit(
+    name = "python_contract",
+    out = "contract.py",
+    spec = ":contract_spec",
+    target = "python",
+)
+
+diff_test(
+    name = "python_contract_golden_test",
+    failure_message = "Regenerate: bazel build //smoke:python_contract && cp bazel-bin/smoke/contract.py smoke/contract.golden.py",
+    file1 = ":python_contract",
+    file2 = "contract.golden.py",
+)
+
+# The emitted module imports, and behaves as the table in Polyglot.Python.OfLir says.
+py_test(
+    name = "python_contract_test",
+    srcs = ["python_contract_test.py"],
+    data = [":python_contract"],
 )

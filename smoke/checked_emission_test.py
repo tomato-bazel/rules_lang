@@ -5,6 +5,9 @@ import subprocess
 import unittest
 
 
+LANGUAGES = ["typescript", "rust", "python"]
+
+
 class CheckedEmissionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -14,7 +17,7 @@ class CheckedEmissionTest(unittest.TestCase):
         return subprocess.run([str(self.root / name)], text=True, capture_output=True, timeout=30)
 
     def test_typed_failures_have_nonzero_status_and_no_source_stdout(self):
-        for language in ["typescript", "rust"]:
+        for language in LANGUAGES:
             with self.subTest(language=language):
                 result = self.invoke(language + "_wrong")
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -23,7 +26,7 @@ class CheckedEmissionTest(unittest.TestCase):
                 self.assertIn("fixture-other", result.stderr)
 
     def test_supported_outputs_match_the_real_macros(self):
-        for language in ["typescript", "rust"]:
+        for language in LANGUAGES:
             with self.subTest(language=language):
                 result = self.invoke(language + "_valid")
                 self.assertEqual(result.returncode, 0, result.stderr)

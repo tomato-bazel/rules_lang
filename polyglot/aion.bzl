@@ -38,10 +38,15 @@ Default usage (point at a registered toolchain by label):
         deps   = LAKE_PACKAGES,
     )
 
-Shortcut: `target` accepts the bare language name `"typescript"` /
-`"rust"` and resolves to the corresponding
+Shortcut: `target` accepts the bare language name `"typescript"`,
+`"rust"` or `"python"` and resolves to the corresponding
 `@rules_lang//polyglot:<lang>_aion_emit_toolchain` label.
 Custom toolchains use an explicit label.
+
+The TypeScript and Rust lowerings come compiled in the prebuilt atlas. The
+Python one (`Polyglot.Python.OfLir`, Python 3.9+: interfaces become frozen
+dataclasses, enums `str` enums) is rules_lang source, compiled against the
+atlas in the consumer's build.
 
 Adding a new target language (in any repo):
 
@@ -92,6 +97,7 @@ AionEmitToolchainInfo = _AionEmitToolchainInfo
 _BARE_LANGUAGE_SHORTCUTS = {
     "typescript": "@rules_lang//polyglot:typescript_aion_emit_toolchain",
     "rust": "@rules_lang//polyglot:rust_aion_emit_toolchain",
+    "python": "@rules_lang//polyglot:python_aion_emit_toolchain",
 }
 
 def aion_emit(name, spec, target, out, deps = None, visibility = None):
@@ -102,7 +108,7 @@ def aion_emit(name, spec, target, out, deps = None, visibility = None):
         `<name>` (a `lean_emit` underneath); the Main-generation
         step is `<name>_main_gen` (private intermediate).
       spec: label of an `aion_spec` target (provides `AionSpecInfo`).
-      target: either a built-in language name (`"typescript"`, `"rust"`) — resolved to the registered toolchain
+      target: either a built-in language name (`"typescript"`, `"rust"`, `"python"`) — resolved to the registered toolchain
         at `@rules_lang//polyglot:<lang>_aion_emit_toolchain` — or
         an explicit label of an `aion_emit_toolchain` target.
       out: emitted source filename (e.g. `"logger.ts"`).

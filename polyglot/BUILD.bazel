@@ -64,3 +64,19 @@ aion_emit_toolchain(
     language = "rust",
     render_fn = "Polyglot.Rust.OfLir.render",
 )
+
+# Python projection toolchain. `aion_emit(target = "python")` resolves here.
+#
+# Unlike the two above, the lowering is not in the prebuilt atlas: `//lean:python`
+# compiles rules_lang's `Polyglot.Python.OfLir` against it. The checked renderer
+# targets Python 3.9+ and rejects, as a typed LowerError, anything it cannot
+# express faithfully (imports, interface methods, statement bodies, keywords as
+# names, ...), so an unsupported spec fails the build instead of emitting a comment.
+aion_emit_toolchain(
+    name = "python_aion_emit_toolchain",
+    atlas = "//lean:python",
+    checked_render_fn = "Polyglot.Python.OfLir.renderChecked",
+    import_module = "Polyglot.Python.OfLir",
+    language = "python",
+    render_fn = "Polyglot.Python.OfLir.render",
+)

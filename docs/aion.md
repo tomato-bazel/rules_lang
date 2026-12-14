@@ -40,10 +40,15 @@ Default usage (point at a registered toolchain by label):
         deps   = LAKE_PACKAGES,
     )
 
-Shortcut: `target` accepts the bare language name `"typescript"` /
-`"rust"` and resolves to the corresponding
+Shortcut: `target` accepts the bare language name `"typescript"`,
+`"rust"` or `"python"` and resolves to the corresponding
 `@rules_lang//polyglot:<lang>_aion_emit_toolchain` label.
 Custom toolchains use an explicit label.
+
+The TypeScript and Rust lowerings come compiled in the prebuilt atlas. The
+Python one (`Polyglot.Python.OfLir`, Python 3.9+: interfaces become frozen
+dataclasses, enums `str` enums) is rules_lang source, compiled against the
+atlas in the consumer's build.
 
 Adding a new target language (in any repo):
 
@@ -84,7 +89,7 @@ new `aion_emit_toolchain` declaration — no rules_lang edits needed.
 | Name  | Description | Type | Mandatory | Default |
 | :------------- | :------------- | :------------- | :------------- | :------------- |
 | <a id="aion_emit_toolchain-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
-| <a id="aion_emit_toolchain-atlas"></a>atlas |  The imported polyglot atlas (a lean_imported_library over the prebuilt olean): provides Core.Lir + the language's Render/OfLir as compiled oleans, no source recompile. Forwarded as LeanInfo so aion_emit's lean_emit deps on it.   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
+| <a id="aion_emit_toolchain-atlas"></a>atlas |  The imported polyglot atlas (a lean_imported_library over the prebuilt olean), or a lean_library compiled against it: provides Core.Lir + the language's Render/OfLir as compiled oleans. Forwarded as LeanInfo so aion_emit's lean_emit deps on it.   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
 | <a id="aion_emit_toolchain-checked_render_fn"></a>checked_render_fn |  Optional Lir.Module → Except ε String projection with Repr ε. Typed failures become IO errors; overrides render_fn when set.   | String | optional |  `""`  |
 | <a id="aion_emit_toolchain-import_module"></a>import_module |  Lean module the generated Main imports to reach the lowering (e.g. `Polyglot.Typescript`).   | String | required |  |
 | <a id="aion_emit_toolchain-language"></a>language |  Human-readable language identifier (e.g. `typescript`, `sql`).   | String | required |  |
@@ -178,7 +183,7 @@ Project a Lir-spec target to source via the toolchain's lowering.
 | :------------- | :------------- | :------------- |
 | <a id="aion_emit-name"></a>name |  target name. The lean compilation runs as `<name>` (a `lean_emit` underneath); the Main-generation step is `<name>_main_gen` (private intermediate).   |  none |
 | <a id="aion_emit-spec"></a>spec |  label of an `aion_spec` target (provides `AionSpecInfo`).   |  none |
-| <a id="aion_emit-target"></a>target |  either a built-in language name (`"typescript"`, `"rust"`) — resolved to the registered toolchain at `@rules_lang//polyglot:<lang>_aion_emit_toolchain` — or an explicit label of an `aion_emit_toolchain` target.   |  none |
+| <a id="aion_emit-target"></a>target |  either a built-in language name (`"typescript"`, `"rust"`, `"python"`) — resolved to the registered toolchain at `@rules_lang//polyglot:<lang>_aion_emit_toolchain` — or an explicit label of an `aion_emit_toolchain` target.   |  none |
 | <a id="aion_emit-out"></a>out |  emitted source filename (e.g. `"logger.ts"`).   |  none |
 | <a id="aion_emit-deps"></a>deps |  lean_emit deps (typically LAKE_PACKAGES).   |  `None` |
 | <a id="aion_emit-visibility"></a>visibility |  forwarded to the emitted lean_emit target.   |  `None` |

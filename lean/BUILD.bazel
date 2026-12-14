@@ -1,4 +1,4 @@
-load("@rules_lean//lean:lean.bzl", "lean_imported_library")
+load("@rules_lean//lean:lean.bzl", "lean_imported_library", "lean_library", "lean_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -64,4 +64,24 @@ lean_imported_library(
         },
         no_match_error = "See the no_match_error on :atlas srcs — no atlas for this platform.",
     ),
+)
+
+# The Lir → Python lowering behind `aion_emit(target = "python")`
+# (//polyglot:python_aion_emit_toolchain). The prebuilt atlas carries no Python
+# projection, so rules_lang ships this one as source and compiles it against
+# :atlas in the consumer's build: one small module, with Core.Lir still loaded
+# from the released oleans.
+lean_library(
+    name = "python",
+    srcs = ["Polyglot/Python/OfLir.lean"],
+    deps = [":atlas"],
+)
+
+# Compiling the guards runs them: every supported construct renders as
+# documented and every unsupported one is the expected LowerError.
+lean_test(
+    name = "python_test",
+    srcs = ["Polyglot/Python/OfLirTest.lean"],
+    entry = "Polyglot/Python/OfLirTest.lean",
+    deps = [":python"],
 )

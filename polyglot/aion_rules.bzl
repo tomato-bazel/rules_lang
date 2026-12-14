@@ -110,7 +110,7 @@ aion_emit_toolchain = rule(
         "atlas": attr.label(
             providers = [LeanInfo],
             mandatory = True,
-            doc = "The imported polyglot atlas (a lean_imported_library over the prebuilt olean): provides Core.Lir + the language's Render/OfLir as compiled oleans, no source recompile. Forwarded as LeanInfo so aion_emit's lean_emit deps on it.",
+            doc = "The imported polyglot atlas (a lean_imported_library over the prebuilt olean), or a lean_library compiled against it: provides Core.Lir + the language's Render/OfLir as compiled oleans. Forwarded as LeanInfo so aion_emit's lean_emit deps on it.",
         ),
     },
     provides = [AionEmitToolchainInfo],

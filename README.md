@@ -24,10 +24,11 @@ need no root-only override.
 
 - `polyglot/aion.bzl`: `aion_spec`, `aion_emit`, and emit toolchains for
   specification-to-source generation through the compiled atlas. Built-in emit
-  toolchains cover Rust and TypeScript subsets; other languages need explicit
-  custom toolchains. Checked lowering failures stop emission with a nonzero status.
-  `//polyglot:typescript_erasable_aion_emit_toolchain` emits only erasable
-  TypeScript syntax (no `enum`), so Node's built-in type stripping can run it.
+  toolchains cover Rust, TypeScript, and Python subsets; other languages need
+  explicit custom toolchains. Checked lowering failures stop emission with a
+  nonzero status. `//polyglot:typescript_erasable_aion_emit_toolchain` emits
+  only erasable TypeScript syntax (no `enum`), so Node's built-in type
+  stripping can run it.
 - `polyglot/sql.bzl`: SQL parse rules and the PostgreSQL toolchain type; consumers
   provide their parser implementation through `rules_postgres`.
 - `rules/aion.bzl`: compatibility entry point for existing users.
@@ -35,7 +36,9 @@ need no root-only override.
   rules also requires the corresponding producer-provided executables; the public
   definitions do not disclose or package every private Rust tool.
 - `proto/` and `tools/emit/`: protobuf interchange and emit-manifest packaging.
-- `lean/`: imported atlas library and matching Lean toolchain configuration.
+- `lean/`: imported atlas library, matching Lean toolchain configuration, and the
+  Python lowering (`Polyglot.Python.OfLir`), which ships as source compiled
+  against the atlas because the prebuilt atlas has no Python projection.
 
 These are engineering interfaces. A syntactic round trip or successful emission
 is not by itself a proof of equivalent program behavior.
@@ -43,13 +46,14 @@ is not by itself a proof of equivalent program behavior.
 ## Build and check
 
 ```sh
-bazel test //smoke/... --test_output=errors
+bazel test //smoke/... //lean/... --test_output=errors
 bazel test //docs/... --test_output=errors
 ```
 
 Smoke checks import the compiled atlas, execute successful and rejected emissions,
-and preserve the custom string-renderer contract. The docs tests check generated
-reference-document drift. Use
+and preserve the custom string-renderer contract. `//lean:python_test` runs the
+Python lowering's guards, and `//smoke:python_contract_test` imports a module it
+emits. The docs tests check generated reference-document drift. Use
 `bazel run //docs:update` after changing documented rule interfaces. A cold root
 build downloads the Lean toolchain, even for documentation; consumer modules
 avoid this eager root-development registration cost.

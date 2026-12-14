@@ -6,7 +6,7 @@ atlas artifacts from this public repository; they need no private source token.
 
 ## Use the published module
 
-Add `bazel_dep(name = "rules_lang", version = "0.6.0")` to `MODULE.bazel` and use
+Add `bazel_dep(name = "rules_lang", version = "0.7.0")` to `MODULE.bazel` and use
 these registries in the workspace `.bazelrc`:
 
 ```text
@@ -14,7 +14,7 @@ common --registry=https://registry.tbzl.dev/
 common --registry=https://bcr.bazel.build/
 ```
 
-The wrapper pins atlas `0.3.5` and its Lean version. Supported atlas platforms are
+The wrapper pins atlas `0.3.6` and its Lean version. Supported atlas platforms are
 Linux x86_64 and macOS arm64. Linux arm64 is explicitly unsupported. Changing the
 Lean toolchain independently can make the imported `.olean` files unloadable.
 Executable imports use the upstream rules_lean runtime dependency fix; consumers
@@ -26,7 +26,9 @@ need no root-only override.
   specification-to-source generation through the compiled atlas. Built-in emit
   toolchains cover Rust, TypeScript, and Python subsets; other languages need
   explicit custom toolchains. Checked lowering failures stop emission with a
-  nonzero status.
+  nonzero status. `//polyglot:typescript_erasable_aion_emit_toolchain` emits
+  only erasable TypeScript syntax (no `enum`), so Node's built-in type
+  stripping can run it.
 - `polyglot/sql.bzl`: SQL parse rules and the PostgreSQL toolchain type; consumers
   provide their parser implementation through `rules_postgres`.
 - `rules/aion.bzl`: compatibility entry point for existing users.

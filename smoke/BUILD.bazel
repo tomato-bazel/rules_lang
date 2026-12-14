@@ -134,3 +134,38 @@ py_test(
     srcs = ["python_contract_test.py"],
     data = [":python_contract"],
 )
+
+# TypeScript renderer regressions: escaped string literals, interface member
+# docs indented with their members, and the erasable alternative to `enum`.
+# The goldens are the exact source each toolchain must emit.
+aion_spec(
+    name = "typescript_regressions_spec",
+    srcs = ["TypescriptSpec.lean"],
+    module = "TypescriptSpec",
+    symbol = "regressions",
+)
+
+[
+    aion_emit(
+        name = "typescript_regressions_" + style,
+        out = "typescript_regressions_" + style + "_emitted.ts",
+        spec = ":typescript_regressions_spec",
+        target = toolchain,
+    )
+    for style, toolchain in [
+        ("default", "typescript"),
+        ("erasable", "//polyglot:typescript_erasable_aion_emit_toolchain"),
+    ]
+]
+
+diff_test(
+    name = "typescript_regressions_test",
+    file1 = ":typescript_regressions_default",
+    file2 = "typescript_regressions.ts",
+)
+
+diff_test(
+    name = "typescript_regressions_erasable_test",
+    file1 = ":typescript_regressions_erasable",
+    file2 = "typescript_regressions_erasable.ts",
+)

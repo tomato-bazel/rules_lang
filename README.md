@@ -6,7 +6,7 @@ atlas artifacts from this public repository; they need no private source token.
 
 ## Use the published module
 
-Add `bazel_dep(name = "rules_lang", version = "0.5.2")` to `MODULE.bazel` and use
+Add `bazel_dep(name = "rules_lang", version = "0.6.0")` to `MODULE.bazel` and use
 these registries in the workspace `.bazelrc`:
 
 ```text

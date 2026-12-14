@@ -4,48 +4,7 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
-## Unreleased
-
-### Built-in Python target
-
-`aion_emit(target = "python", ...)` now works without a custom toolchain.
-Until now, `"python"` was not in `_BARE_LANGUAGE_SHORTCUTS` and no Python
-toolchain existed. It now resolves to `//polyglot:python_aion_emit_toolchain`.
-
-- **The lowering ships as source.** The prebuilt atlas (`atlas-v0.3.5`) carries
-  TypeScript, Java, and Rust lowerings but no Python one, so
-  `lean/Polyglot/Python/OfLir.lean` is compiled against `//lean:atlas` as
-  `//lean:python`, in the consumer's build: one small module, with `Core.Lir`
-  still loaded from the released oleans. No new atlas release is needed. The
-  `atlas` attribute of `aion_emit_toolchain` now also documents a `lean_library`
-  compiled against the atlas.
-- **Output.** Python 3.9+: interfaces become `@dataclass(frozen=True)` classes,
-  enums `class N(str, Enum)`, `bigint` becomes `int`, comments become `#` lines,
-  and an unexported declaration is spelled `_N`, as is every reference to it.
-- **Checked.** `Polyglot.Python.OfLir.renderChecked` returns a typed `LowerError`
-  for anything it cannot express faithfully, and `aion_emit` fails the build on
-  it: imports and re-exports, default exports, interface methods, anonymous
-  record types, statement bodies, optional lambda parameters, raw code for
-  another target, keywords or non-identifiers as names, duplicate or shadowing
-  declarations, type aliases that name a later declaration, and members Python
-  would not keep as written.
-- **Origin.** Ported from the lean Claude Code plugin's `LirPython` renderer,
-  which consumers previously had to wire up as a custom `aion_emit_toolchain`.
-  Output is byte-identical to it except where its output was not valid or not
-  faithful Python: references to unexported names now use their `_` spelling
-  (they raised `NameError` on import), a comment line holding a line break stays
-  a comment, zero-parameter lambdas render as `lambda:`, and integer or raw-text
-  operands are parenthesized where precedence requires. Specs whose output would
-  not behave as written (duplicate or shadowing names, forward references in
-  type aliases, optional lambda parameters, `__x` fields, `_x` and `mro` enum
-  members) are now rejected rather than emitted.
-- **Tests.** `//lean:python_test` (guards for every construct and every
-  rejection), Python cases in `//smoke:checked_emission_test`, and
-  `//smoke:python_contract_golden_test` and `//smoke:python_contract_test`,
-  which diff and import an emitted contract. CI's atlas smoke job now runs
-  `//lean/...` on both platforms.
-
-### TypeScript renderer fixes (requires Atlas 0.3.6)
+## Unreleased — TypeScript renderer fixes (requires Atlas 0.3.6)
 
 The built-in TypeScript renderer lives in the private Polyglot source and ships
 in the atlas, so these fixes take effect when `//lean:atlas.bzl` pins Atlas
@@ -85,6 +44,46 @@ in the atlas, so these fixes take effect when `//lean:atlas.bzl` pins Atlas
 `//smoke:typescript_regressions_test` and
 `//smoke:typescript_regressions_erasable_test` compare both toolchains' output
 with exact golden files.
+
+## 0.6.0 — built-in Python target
+
+`aion_emit(target = "python", ...)` now works without a custom toolchain.
+Until now, `"python"` was not in `_BARE_LANGUAGE_SHORTCUTS` and no Python
+toolchain existed. It now resolves to `//polyglot:python_aion_emit_toolchain`.
+This release also requires rules_lean 0.7.2 (0.5.2 required 0.7.1).
+
+- **The lowering ships as source.** The prebuilt atlas (`atlas-v0.3.5`) carries
+  TypeScript, Java, and Rust lowerings but no Python one, so
+  `lean/Polyglot/Python/OfLir.lean` is compiled against `//lean:atlas` as
+  `//lean:python`, in the consumer's build: one small module, with `Core.Lir`
+  still loaded from the released oleans. No new atlas release is needed. The
+  `atlas` attribute of `aion_emit_toolchain` now also documents a `lean_library`
+  compiled against the atlas.
+- **Output.** Python 3.9+: interfaces become `@dataclass(frozen=True)` classes,
+  enums `class N(str, Enum)`, `bigint` becomes `int`, comments become `#` lines,
+  and an unexported declaration is spelled `_N`, as is every reference to it.
+- **Checked.** `Polyglot.Python.OfLir.renderChecked` returns a typed `LowerError`
+  for anything it cannot express faithfully, and `aion_emit` fails the build on
+  it: imports and re-exports, default exports, interface methods, anonymous
+  record types, statement bodies, optional lambda parameters, raw code for
+  another target, keywords or non-identifiers as names, duplicate or shadowing
+  declarations, type aliases that name a later declaration, and members Python
+  would not keep as written.
+- **Origin.** Ported from the lean Claude Code plugin's `LirPython` renderer,
+  which consumers previously had to wire up as a custom `aion_emit_toolchain`.
+  Output is byte-identical to it except where its output was not valid or not
+  faithful Python: references to unexported names now use their `_` spelling
+  (they raised `NameError` on import), a comment line holding a line break stays
+  a comment, zero-parameter lambdas render as `lambda:`, and integer or raw-text
+  operands are parenthesized where precedence requires. Specs whose output would
+  not behave as written (duplicate or shadowing names, forward references in
+  type aliases, optional lambda parameters, `__x` fields, `_x` and `mro` enum
+  members) are now rejected rather than emitted.
+- **Tests.** `//lean:python_test` (guards for every construct and every
+  rejection), Python cases in `//smoke:checked_emission_test`, and
+  `//smoke:python_contract_golden_test` and `//smoke:python_contract_test`,
+  which diff and import an emitted contract. CI's atlas smoke job now runs
+  `//lean/...` on both platforms.
 
 ## 0.5.0 — the Lean toolchain registration is dev-scoped (consumers stop paying for it)
 

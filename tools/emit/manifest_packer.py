@@ -3,7 +3,7 @@
 
 The cross-repo emit boundary. Producers render each unit Lean-side (via the
 prebuilt atlas: Polyglot.<Lang>.OfLir.render / Pg.Pretty) and this packs the
-rendered source + provenance into the manifest a consumer (aion/lift, aion/sql)
+rendered source + provenance into the manifest a consumer (gnomon/lift, gnomon/sql)
 decodes and assembles. One `--render LANG:OUT_PATH:FILE` per rendered artifact;
 language names are the short forms of the lir_codec Language enum (TYPESCRIPT,
 SQL, PYTHON, RUST, JAVA, C).
@@ -25,7 +25,7 @@ def main():
     ap.add_argument("--package-name", required=True)
     ap.add_argument("--manifest-version", default="0.0.0")
     ap.add_argument("--source-revision", default="")
-    ap.add_argument("--aion-dep", action="append", default=[])
+    ap.add_argument("--gnomon-dep", action="append", default=[])
     ap.add_argument(
         "--render",
         action="append",
@@ -40,7 +40,7 @@ def main():
     m.identity.name = args.package_name
     m.identity.manifest_version = args.manifest_version
     m.identity.source_revision = args.source_revision
-    m.aion_deps.extend(args.aion_dep)
+    m.gnomon_deps.extend(args.gnomon_dep)
 
     for spec in args.render:
         lang, out_path, src = spec.split(":", 2)

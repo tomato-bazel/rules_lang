@@ -3,7 +3,7 @@ import Polyglot.Core.Lir
 /-!
 # `Polyglot.Python.OfLir` — Lir → Python 3.9+
 
-The checked Python projection behind `aion_emit(target = "python")`. Unlike the
+The checked Python projection behind `gnomon_emit(target = "python")`. Unlike the
 TypeScript and Rust lowerings, it is not part of the prebuilt atlas: rules_lang
 ships this source and compiles it against `//lean:atlas` (`//lean:python`).
 
@@ -300,7 +300,7 @@ def renderChecked (m : Lir.Module) : Lower String := do
   pure ("\n\n".intercalate (sections.map ("\n".intercalate ·)) ++ "\n")
 
 /-- The unchecked `render_fn` rules_lang also requires. A failure becomes a
-module that raises on import, so it cannot be used by accident; `aion_emit`
+module that raises on import, so it cannot be used by accident; `gnomon_emit`
 calls `renderChecked`, which fails the build instead. -/
 def render (m : Lir.Module) : String :=
   match renderChecked m with

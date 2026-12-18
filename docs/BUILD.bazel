@@ -10,10 +10,10 @@ package(default_visibility = ["//visibility:public"])
 # (Pattern from rules_lean / rules_rust / rules_python.)
 
 stardoc(
-    name = "aion_doc",
-    out = "aion.md.generated",
-    input = "//polyglot:aion.bzl",
-    deps = ["//polyglot:aion_bzl"],
+    name = "gnomon_doc",
+    out = "gnomon.md.generated",
+    input = "//polyglot:gnomon.bzl",
+    deps = ["//polyglot:gnomon_bzl"],
 )
 
 stardoc(
@@ -24,9 +24,9 @@ stardoc(
 )
 
 diff_test(
-    name = "aion_doc_up_to_date",
-    file1 = "aion.md",
-    file2 = ":aion_doc",
+    name = "gnomon_doc_up_to_date",
+    file1 = "gnomon.md",
+    file2 = ":gnomon_doc",
 )
 
 diff_test(
@@ -35,13 +35,13 @@ diff_test(
     file2 = ":sql_doc",
 )
 
-# `bazel run //docs:update` regenerates aion.md + sql.md in the source tree.
+# `bazel run //docs:update` regenerates gnomon.md + sql.md in the source tree.
 # Run after changing any rule docstring.
 sh_binary(
     name = "update",
     srcs = ["update.sh"],
     data = [
-        ":aion_doc",
+        ":gnomon_doc",
         ":sql_doc",
     ],
 )

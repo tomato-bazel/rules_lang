@@ -66,8 +66,8 @@ lean_imported_library(
     ),
 )
 
-# The Lir → Python lowering behind `aion_emit(target = "python")`
-# (//polyglot:python_aion_emit_toolchain). The prebuilt atlas carries no Python
+# The Lir → Python lowering behind `gnomon_emit(target = "python")`
+# (//polyglot:python_gnomon_emit_toolchain). The prebuilt atlas carries no Python
 # projection, so rules_lang ships this one as source and compiles it against
 # :atlas in the consumer's build: one small module, with Core.Lir still loaded
 # from the released oleans.

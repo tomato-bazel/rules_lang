@@ -24,7 +24,7 @@ These fixes change emitted TypeScript; regenerate committed copies of it.
 - **An erasable alternative to `enum`.** `enumDecl` still renders as
   `export enum` by default. Node's type stripping (the default in Node 22.18
   and later) and `tsc --erasableSyntaxOnly` reject `enum`, so the new
-  `//polyglot:typescript_erasable_aion_emit_toolchain` renders it as a `const`
+  `//polyglot:typescript_erasable_gnomon_emit_toolchain` renders it as a `const`
   object plus a union type with the same name:
 
   ```ts
@@ -39,7 +39,7 @@ These fixes change emitted TypeScript; regenerate committed copies of it.
   `enumDecl` checks the rendered `export enum` against a hand-written one.
   The const form differs at the type level: `Decision.ALLOW`
   is not a type, and a plain `'allow'` string is assignable to `Decision`.
-  Select the erasable toolchain by label in `aion_emit(target = ...)`.
+  Select the erasable toolchain by label in `gnomon_emit(target = ...)`.
 
 `//smoke:typescript_regressions_test` and
 `//smoke:typescript_regressions_erasable_test` compare both toolchains' output
@@ -47,9 +47,9 @@ with exact golden files.
 
 ## 0.6.0 — built-in Python target
 
-`aion_emit(target = "python", ...)` now works without a custom toolchain.
+`gnomon_emit(target = "python", ...)` now works without a custom toolchain.
 Until now, `"python"` was not in `_BARE_LANGUAGE_SHORTCUTS` and no Python
-toolchain existed. It now resolves to `//polyglot:python_aion_emit_toolchain`.
+toolchain existed. It now resolves to `//polyglot:python_gnomon_emit_toolchain`.
 This release also requires rules_lean 0.7.2 (0.5.2 required 0.7.1).
 
 - **The lowering ships as source.** The prebuilt atlas (`atlas-v0.3.5`) carries
@@ -57,20 +57,20 @@ This release also requires rules_lean 0.7.2 (0.5.2 required 0.7.1).
   `lean/Polyglot/Python/OfLir.lean` is compiled against `//lean:atlas` as
   `//lean:python`, in the consumer's build: one small module, with `Core.Lir`
   still loaded from the released oleans. No new atlas release is needed. The
-  `atlas` attribute of `aion_emit_toolchain` now also documents a `lean_library`
+  `atlas` attribute of `gnomon_emit_toolchain` now also documents a `lean_library`
   compiled against the atlas.
 - **Output.** Python 3.9+: interfaces become `@dataclass(frozen=True)` classes,
   enums `class N(str, Enum)`, `bigint` becomes `int`, comments become `#` lines,
   and an unexported declaration is spelled `_N`, as is every reference to it.
 - **Checked.** `Polyglot.Python.OfLir.renderChecked` returns a typed `LowerError`
-  for anything it cannot express faithfully, and `aion_emit` fails the build on
+  for anything it cannot express faithfully, and `gnomon_emit` fails the build on
   it: imports and re-exports, default exports, interface methods, anonymous
   record types, statement bodies, optional lambda parameters, raw code for
   another target, keywords or non-identifiers as names, duplicate or shadowing
   declarations, type aliases that name a later declaration, and members Python
   would not keep as written.
 - **Origin.** Ported from the lean Claude Code plugin's `LirPython` renderer,
-  which consumers previously had to wire up as a custom `aion_emit_toolchain`.
+  which consumers previously had to wire up as a custom `gnomon_emit_toolchain`.
   Output is byte-identical to it except where its output was not valid or not
   faithful Python: references to unexported names now use their `_` spelling
   (they raised `NameError` on import), a comment line holding a line break stays
@@ -106,7 +106,7 @@ It is now `dev_dependency = True`. Nothing else changes:
 - **No consumer relied on it.** Every downstream repo with Lean targets already
   registers its own lake workspace's toolchain — rules_texlive
   (`@cweb_lean_ws//:lean_toolchain_def`), agentic_ide_runtime and agora
-  (`@lake_deps//:lean_toolchain_def`), aion (`--extra_toolchains=@lake_deps//:
+  (`@lake_deps//:lean_toolchain_def`), gnomon (`--extra_toolchains=@lake_deps//:
   lean_toolchain_def` under `--config=lean`). None of them reach for
   `@rules_lang_lake`.
 
@@ -122,10 +122,10 @@ consumer's.
 - Adds the `polyglot.emit.v1` emit boundary: `//proto/{lir,lir_codec,emit}.proto`
   + `//tools/emit:manifest_packer` (the Python packer) + the
   `//tools/emit:emit_manifest.bzl` `polyglot_emit_manifest` rule. A producer
-  (e.g. `aion/lean`) renders source Lean-side via the atlas
-  (`//polyglot:typescript_aion_emit_toolchain`) and packs it into a
-  `TranslationManifest` binpb; a consumer (`aion/lift`'s `aion_ts_package`,
-  `aion/sql`) decodes + assembles it with no Lean toolchain and no second
+  (e.g. `gnomon/lean`) renders source Lean-side via the atlas
+  (`//polyglot:typescript_gnomon_emit_toolchain`) and packs it into a
+  `TranslationManifest` binpb; a consumer (`gnomon/lift`'s `gnomon_ts_package`,
+  `gnomon/sql`) decodes + assembles it with no Lean toolchain and no second
   renderer. Adds `rules_proto` + `protobuf` deps.
 
 ## 0.3.0 — atlas-v0.3.1: Syntax precedence kernel
@@ -143,19 +143,19 @@ consumer's.
   (`c_ast_dump_single`, `c_ast_struct_diff_test_suite`, `rust_llvm_ir_single`)
   plus the `cli/` python helpers, so consumers (e.g. `rules_postgres` Gate 3)
   resolve the loads without private-engine access. The heavy Rust diff/IR tools
-  (`//crates/pipeline`) stay private in `aion/polyglot` — only the rule defs live
+  (`//crates/pipeline`) stay private in `gnomon/polyglot` — only the rule defs live
   here, as lazy default-attr labels. Adds `rules_cc` + `rules_python` deps and
   makes `rules_shell` non-dev.
 
 ## 0.1.0 — public split: rules layer + imported atlas olean
 
 - Initial public release. The `@rules_lang` rule layer (`polyglot/`, `rules/`) is
-  public; the engine + AST source stay private in GitLab `aion/polyglot`.
+  public; the engine + AST source stay private in GitLab `gnomon/polyglot`.
 - `lean_imported_library(//lean:atlas)` consumes the compiled `Polyglot.*` atlas
   olean as a **prebuilt, per-arch GitHub release asset** (`atlas-v<ver>`) — no
   engine source, no recompile; consumers resolve anonymously.
-- `polyglot/aion.bzl` — `aion_spec` / `aion_emit` (a Lir spec → target source via
-  the imported atlas's `OfLir.render`) + `aion_emit_toolchain`.
+- `polyglot/gnomon.bzl` — `gnomon_spec` / `gnomon_emit` (a Lir spec → target source via
+  the imported atlas's `OfLir.render`) + `gnomon_emit_toolchain`.
 - `polyglot/sql.bzl` — SQL parse rules + `//polyglot/sql:postgres_toolchain_type`
   (the libpg_query impl is the consumer's, via `rules_postgres`).
-- Stardoc reference docs for `aion.bzl` + `sql.bzl`, gated by `//docs` diff_tests.
+- Stardoc reference docs for `gnomon.bzl` + `sql.bzl`, gated by `//docs` diff_tests.

@@ -35,7 +35,7 @@ on:
 
 jobs:
   # Fast gate: the stardoc-generated reference docs must match the .bzl
-  # docstrings. `bazel run //docs:update` regenerates aion.md + sql.md; the
+  # docstrings. `bazel run //docs:update` regenerates gnomon.md + sql.md; the
   # diff_tests fail if someone changed a rule without doing so.
   #
   # Not actually fast on a cold cache — see the note above.

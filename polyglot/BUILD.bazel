@@ -1,5 +1,5 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
-load("//polyglot:aion.bzl", "aion_emit_toolchain")
+load("//polyglot:gnomon.bzl", "gnomon_emit_toolchain")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -14,12 +14,12 @@ bzl_library(
 )
 
 bzl_library(
-    name = "aion_bzl",
+    name = "gnomon_bzl",
     srcs = [
-        "aion.bzl",
-        "aion_aspects.bzl",
-        "aion_providers.bzl",
-        "aion_rules.bzl",
+        "gnomon.bzl",
+        "gnomon_aspects.bzl",
+        "gnomon_providers.bzl",
+        "gnomon_rules.bzl",
     ],
     deps = [":rules_lean_compat"],
 )
@@ -30,10 +30,10 @@ bzl_library(
 )
 
 # TypeScript projection toolchain — consumes the imported atlas (//lean:atlas),
-# which bundles Polyglot.Typescript.{Ast,OfLir,Render}. `aion_emit(target =
+# which bundles Polyglot.Typescript.{Ast,OfLir,Render}. `gnomon_emit(target =
 # "typescript")` resolves here.
-aion_emit_toolchain(
-    name = "typescript_aion_emit_toolchain",
+gnomon_emit_toolchain(
+    name = "typescript_gnomon_emit_toolchain",
     atlas = "//lean:atlas",
     checked_render_fn = "Polyglot.Typescript.OfLir.renderChecked",
     import_module = "Polyglot.Typescript",
@@ -44,10 +44,10 @@ aion_emit_toolchain(
 # TypeScript with erasable syntax only, for Node's built-in type stripping and
 # `tsc --erasableSyntaxOnly`. `enumDecl` renders as a `const` object plus a
 # union type of its values instead of `enum`; everything else matches
-# typescript_aion_emit_toolchain. Select it by label: it has no bare-language
+# typescript_gnomon_emit_toolchain. Select it by label: it has no bare-language
 # shortcut. Requires Atlas 0.3.6 or later.
-aion_emit_toolchain(
-    name = "typescript_erasable_aion_emit_toolchain",
+gnomon_emit_toolchain(
+    name = "typescript_erasable_gnomon_emit_toolchain",
     atlas = "//lean:atlas",
     checked_render_fn = "Polyglot.Typescript.OfLir.renderCheckedErasable",
     import_module = "Polyglot.Typescript",
@@ -55,9 +55,9 @@ aion_emit_toolchain(
     render_fn = "Polyglot.Typescript.OfLir.renderErasable",
 )
 
-# Rust projection toolchain. `aion_emit(target = "rust")` resolves here.
+# Rust projection toolchain. `gnomon_emit(target = "rust")` resolves here.
 #
-# `_BARE_LANGUAGE_SHORTCUTS` in aion.bzl has advertised "rust", "sql" and
+# `_BARE_LANGUAGE_SHORTCUTS` in gnomon.bzl has advertised "rust", "sql" and
 # "python" since it was written, and only "typescript" was ever defined — so
 # those three failed at ANALYSIS with "no such target", which reads as a typo in
 # the caller rather than as a missing toolchain. This closes the rust one.
@@ -70,8 +70,8 @@ aion_emit_toolchain(
 # Existing immutable releases are not changed by a rule update. This toolchain
 # propagates typed lowering errors; fieldless enums and trait signatures retain
 # the renderer's existing subset limits and do not imply execution equivalence.
-aion_emit_toolchain(
-    name = "rust_aion_emit_toolchain",
+gnomon_emit_toolchain(
+    name = "rust_gnomon_emit_toolchain",
     atlas = "//lean:atlas",
     checked_render_fn = "Polyglot.Rust.OfLir.renderChecked",
     import_module = "Polyglot.Rust.OfLir",
@@ -79,15 +79,15 @@ aion_emit_toolchain(
     render_fn = "Polyglot.Rust.OfLir.render",
 )
 
-# Python projection toolchain. `aion_emit(target = "python")` resolves here.
+# Python projection toolchain. `gnomon_emit(target = "python")` resolves here.
 #
 # Unlike the two above, the lowering is not in the prebuilt atlas: `//lean:python`
 # compiles rules_lang's `Polyglot.Python.OfLir` against it. The checked renderer
 # targets Python 3.9+ and rejects, as a typed LowerError, anything it cannot
 # express faithfully (imports, interface methods, statement bodies, keywords as
 # names, ...), so an unsupported spec fails the build instead of emitting a comment.
-aion_emit_toolchain(
-    name = "python_aion_emit_toolchain",
+gnomon_emit_toolchain(
+    name = "python_gnomon_emit_toolchain",
     atlas = "//lean:python",
     checked_render_fn = "Polyglot.Python.OfLir.renderChecked",
     import_module = "Polyglot.Python.OfLir",

@@ -22,16 +22,16 @@ need no root-only override.
 
 ## Packages
 
-- `polyglot/aion.bzl`: `aion_spec`, `aion_emit`, and emit toolchains for
+- `polyglot/gnomon.bzl`: `gnomon_spec`, `gnomon_emit`, and emit toolchains for
   specification-to-source generation through the compiled atlas. Built-in emit
   toolchains cover Rust, TypeScript, and Python subsets; other languages need
   explicit custom toolchains. Checked lowering failures stop emission with a
-  nonzero status. `//polyglot:typescript_erasable_aion_emit_toolchain` emits
+  nonzero status. `//polyglot:typescript_erasable_gnomon_emit_toolchain` emits
   only erasable TypeScript syntax (no `enum`), so Node's built-in type
   stripping can run it.
 - `polyglot/sql.bzl`: SQL parse rules and the PostgreSQL toolchain type; consumers
   provide their parser implementation through `rules_postgres`.
-- `rules/aion.bzl`: compatibility entry point for existing users.
+- `rules/gnomon.bzl`: compatibility entry point for existing users.
 - `rules/c/`: C AST, LLVM-IR, and comparison rule definitions. Instantiating tool
   rules also requires the corresponding producer-provided executables; the public
   definitions do not disclose or package every private Rust tool.

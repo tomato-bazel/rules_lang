@@ -1,8 +1,8 @@
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
 load("@rules_lean//lean:lean.bzl", "lean_binary", "lean_library")
 load("@rules_python//python:py_test.bzl", "py_test")
-load("//polyglot:aion.bzl", "aion_emit", "aion_emit_toolchain", "aion_spec")
-load("//polyglot:aion_rules.bzl", "aion_emit_main_gen")
+load("//polyglot:gnomon.bzl", "gnomon_emit", "gnomon_emit_toolchain", "gnomon_spec")
+load("//polyglot:gnomon_rules.bzl", "gnomon_emit_main_gen")
 
 # Integration smoke: compile a trivial Lean module against the imported atlas
 # (//lean:atlas), which fetches the per-arch olean tarball from this repo's
@@ -23,7 +23,7 @@ _LANGUAGES = [
 
 # Consumer fixtures import only the released compiled Atlas, never engine sources.
 [
-    aion_spec(
+    gnomon_spec(
         name = case + "_spec",
         srcs = ["CheckedSpec.lean"],
         module = "CheckedSpec",
@@ -36,7 +36,7 @@ _LANGUAGES = [
 ]
 
 [
-    aion_emit(
+    gnomon_emit(
         name = language + "_output",
         out = language + ".txt",
         spec = ":valid_spec",
@@ -46,10 +46,10 @@ _LANGUAGES = [
 ]
 
 [
-    aion_emit_main_gen(
+    gnomon_emit_main_gen(
         name = language + "_" + case + "_main",
         spec = ":" + case + "_spec",
-        toolchain = "//polyglot:" + language + "_aion_emit_toolchain",
+        toolchain = "//polyglot:" + language + "_gnomon_emit_toolchain",
     )
     for language in _LANGUAGES
     for case in [
@@ -58,13 +58,13 @@ _LANGUAGES = [
     ]
 ]
 
-# The toolchain forwards the lowering it uses as LeanInfo, as in aion_emit.
+# The toolchain forwards the lowering it uses as LeanInfo, as in gnomon_emit.
 [
     lean_binary(
         name = language + "_" + case,
         srcs = [":" + language + "_" + case + "_main"],
         entry = language + "_" + case + "_main.lean",
-        deps = ["//polyglot:" + language + "_aion_emit_toolchain"],
+        deps = ["//polyglot:" + language + "_gnomon_emit_toolchain"],
     )
     for language in _LANGUAGES
     for case in [
@@ -73,7 +73,7 @@ _LANGUAGES = [
     ]
 ]
 
-aion_emit_toolchain(
+gnomon_emit_toolchain(
     name = "legacy_toolchain",
     atlas = "//lean:atlas",
     import_module = "CheckedSpec",
@@ -81,7 +81,7 @@ aion_emit_toolchain(
     render_fn = "CheckedSpec.legacyRender",
 )
 
-aion_emit_main_gen(
+gnomon_emit_main_gen(
     name = "legacy_main",
     spec = ":valid_spec",
     toolchain = ":legacy_toolchain",
@@ -107,14 +107,14 @@ py_test(
 
 # A contract in the shape real specs take (constants, documented records, an
 # enum, an alias, a private name), emitted with the bare `target = "python"`.
-aion_spec(
+gnomon_spec(
     name = "contract_spec",
     srcs = ["CheckedSpec.lean"],
     module = "CheckedSpec",
     symbol = "contract",
 )
 
-aion_emit(
+gnomon_emit(
     name = "python_contract",
     out = "contract.py",
     spec = ":contract_spec",
@@ -138,7 +138,7 @@ py_test(
 # TypeScript renderer regressions: escaped string literals, interface member
 # docs indented with their members, and the erasable alternative to `enum`.
 # The goldens are the exact source each toolchain must emit.
-aion_spec(
+gnomon_spec(
     name = "typescript_regressions_spec",
     srcs = ["TypescriptSpec.lean"],
     module = "TypescriptSpec",
@@ -146,7 +146,7 @@ aion_spec(
 )
 
 [
-    aion_emit(
+    gnomon_emit(
         name = "typescript_regressions_" + style,
         out = "typescript_regressions_" + style + "_emitted.ts",
         spec = ":typescript_regressions_spec",
@@ -154,7 +154,7 @@ aion_spec(
     )
     for style, toolchain in [
         ("default", "typescript"),
-        ("erasable", "//polyglot:typescript_erasable_aion_emit_toolchain"),
+        ("erasable", "//polyglot:typescript_erasable_gnomon_emit_toolchain"),
     ]
 ]
 

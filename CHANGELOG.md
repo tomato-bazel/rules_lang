@@ -4,6 +4,18 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
+## 0.8.0 — C and C++ programs to Rust (c-to-rust-v0.1.0)
+
+- **`c_to_rust`** (`//rules/c:to_rust.bzl`) translates a whole C or C++ program to
+  Rust without `unsafe`. What C can point to is in an explicit memory, where an
+  access outside a block or after `free` stops the program. C that is not covered is
+  an error, not a stub. With `lower` the translation can become a part of another
+  Rust program.
+- The rule runs Polyglot's reader in Node, with Clang 22 as a WebAssembly file and
+  header files of its own, so the result does not depend on the machine. It needs
+  no C toolchain. New dependency: `rules_nodejs`. Nothing is downloaded for it until a
+  `c_to_rust` target is built.
+
 ## 0.7.1 — WEB to Rust translator (atlas-v0.3.7)
 
 `//lean:atlas.bzl` now pins Atlas 0.3.7 (`atlas-v0.3.7`), which adds a

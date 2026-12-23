@@ -1,6 +1,6 @@
 module(
     name = "rules_lang",
-    version = "0.7.1",
+    version = "0.8.0",
 )
 
 # Public rules layer only — the engine + AST source stay private in
@@ -67,3 +67,10 @@ register_toolchains(
 # Per-arch polyglot atlas oleans, fetched from this repo's GitHub releases.
 atlas = use_extension("//lean:atlas.bzl", "atlas_ext")
 use_repo(atlas, "polyglot_atlas_darwin_arm64", "polyglot_atlas_linux_x86_64")
+
+# Whole C and C++ programs to Rust (//rules/c:to_rust.bzl): Polyglot's reader, and the Clang
+# that it runs in Node. Nothing of it is fetched before a `c_to_rust` target is built.
+bazel_dep(name = "rules_nodejs", version = "6.7.4")
+
+c_to_rust = use_extension("//rules/c:to_rust_repositories.bzl", "c_to_rust")
+use_repo(c_to_rust, "polyglot_c_to_rust", "polyglot_clang")

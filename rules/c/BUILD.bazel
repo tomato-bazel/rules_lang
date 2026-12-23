@@ -11,3 +11,10 @@ bzl_library(
         "@rules_cc//cc/common",
     ],
 )
+
+bzl_library(
+    name = "to_rust",
+    srcs = ["to_rust.bzl"],
+    visibility = ["//visibility:public"],
+    deps = ["@rules_cc//cc/common"],
+)

@@ -1,0 +1,1 @@
+// The functions of table.c and entries.c, as c_to_rust translates them.

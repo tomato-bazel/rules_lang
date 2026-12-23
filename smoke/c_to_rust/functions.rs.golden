@@ -1,0 +1,29 @@
+// The functions of table.c and entries.c, as c_to_rust translates them.
+fn main(&mut self) -> i32 {
+    let table: Ptr<Table> = self.memory.calloc(1, 24).cast::<Table>();
+    let mut i: i32 = 0;
+    while i < 5 {
+        self.add(table, i * i);
+        i += 1;
+    }
+    let value = self.sum(table);
+    self.memory.printf(c!(b"%d entries, sum %d\n"), &[self.memory.get(table.count()).into(), value.into()]);
+    self.memory.free(table.cast::<Void>());
+    0
+}
+
+fn add(&mut self, table: Ptr<Table>, entry: i32) {
+    let old = self.memory.get(table.count());
+    self.memory.set(table.count(), old + 1);
+    self.memory.set(table.entries().at(old), entry);
+}
+
+fn sum(&mut self, table: Ptr<Table>) -> i32 {
+    let mut total: i32 = 0;
+    let mut entry: Ptr<i32> = table.entries();
+    while entry < table.entries().at(self.memory.get(table.count())) {
+        total += self.memory.get(entry);
+        entry = entry.at(1);
+    }
+    total
+}

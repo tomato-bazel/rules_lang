@@ -21,19 +21,19 @@ filegroup(
 # the Rust renderer and checked-emission APIs. The public provenance manifest
 # records the private source revision, Lean compiler, platforms, and checksums.
 # Keep explicit tomato-bazel URLs and immutable release bytes.
-_BASE = "https://github.com/tomato-bazel/rules_lang/releases/download/atlas-v0.3.6"
+_BASE = "https://github.com/tomato-bazel/rules_lang/releases/download/atlas-v0.3.7"
 
 def _atlas_ext_impl(_ctx):
     http_archive(
         name = "polyglot_atlas_linux_x86_64",
         url = _BASE + "/polyglot_atlas-linux_x86_64.tar.gz",
-        sha256 = "6a2a24368aa7d7b0a179c8bf4f7c696cb7d9c1969fb49609c9ba30972ab926e2",
+        sha256 = "44b6e36a921efa420642e686af77c55a62c870e13f0ed36bb4fef1c9413c3959",
         build_file_content = _ATLAS_BUILD,
     )
     http_archive(
         name = "polyglot_atlas_darwin_arm64",
         url = _BASE + "/polyglot_atlas-darwin_arm64.tar.gz",
-        sha256 = "277dde69e8e1240142da8cabb9db10c18aa485312110836617c471733c02f080",
+        sha256 = "c4d59e0d8990000d22ca6d6ee0516a3e72fef7d55b25d302ba12accab7c1ca37",
         build_file_content = _ATLAS_BUILD,
     )
 

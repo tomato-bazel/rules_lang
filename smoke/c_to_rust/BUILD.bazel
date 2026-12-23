@@ -1,0 +1,41 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//rules/c:to_rust.bzl", "c_to_rust")
+
+# A C program of two files, with a header file and a macro.
+cc_library(
+    name = "headers",
+    hdrs = ["table.h"],
+    defines = ["SIZE=5"],
+    includes = ["."],
+)
+
+c_to_rust(
+    name = "table",
+    srcs = ["table.c"],
+    outs = ["table.rs"],
+    library_srcs = ["entries.c"],
+    deps = [":headers"],
+)
+
+build_test(
+    name = "table_test",
+    targets = [":table"],
+)
+
+c_to_rust(
+    name = "functions",
+    srcs = ["table.c"],
+    outs = ["functions.rs"],
+    inputs = {"head.txt": "head"},
+    library_srcs = ["entries.c"],
+    lower = "functions.mjs",
+    deps = [":headers"],
+)
+
+diff_test(
+    name = "functions_test",
+    file1 = "functions.rs.golden",
+    file2 = ":functions",
+)

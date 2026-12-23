@@ -6,7 +6,7 @@ atlas artifacts from this public repository; they need no private source token.
 
 ## Use the published module
 
-Add `bazel_dep(name = "rules_lang", version = "0.7.1")` to `MODULE.bazel` and use
+Add `bazel_dep(name = "rules_lang", version = "0.8.0")` to `MODULE.bazel` and use
 these registries in the workspace `.bazelrc`:
 
 ```text
@@ -35,6 +35,8 @@ need no root-only override.
 - `rules/c/`: C AST, LLVM-IR, and comparison rule definitions. Instantiating tool
   rules also requires the corresponding producer-provided executables; the public
   definitions do not disclose or package every private Rust tool.
+- `rules/c/to_rust.bzl`: `c_to_rust`, whole C and C++ programs as Rust without
+  `unsafe`. It works on every platform that Node has, and needs no C toolchain.
 - `proto/` and `tools/emit/`: protobuf interchange and emit-manifest packaging.
 - `lean/`: imported atlas library, matching Lean toolchain configuration, and the
   Python lowering (`Polyglot.Python.OfLir`), which ships as source compiled

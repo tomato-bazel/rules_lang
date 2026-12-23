@@ -9,7 +9,20 @@ published bazel-registry entries.
 - **Breaking: the `aion` names are now `gnomon`.** `aion_spec`, `aion_emit`,
   the emit toolchains, the providers and the files they load from
   (`polyglot/aion.bzl`, `rules/aion.bzl`) are renamed, with no aliases. No
-  release has this yet; 0.7.1 was made from 0.7.0 and keeps the `aion` names.
+  release has this yet; 0.7.1 and 0.8.0 were made from 0.7.0 and keep the `aion`
+  names.
+
+## 0.8.0 — C and C++ programs to Rust (c-to-rust-v0.1.0)
+
+- **`c_to_rust`** (`//rules/c:to_rust.bzl`) translates a whole C or C++ program to
+  Rust without `unsafe`. What C can point to is in an explicit memory, where an
+  access outside a block or after `free` stops the program. C that is not covered is
+  an error, not a stub. With `lower` the translation can become a part of another
+  Rust program.
+- The rule runs Polyglot's reader in Node, with Clang 22 as a WebAssembly file and
+  header files of its own, so the result does not depend on the machine. It needs
+  no C toolchain. New dependency: `rules_nodejs`. Nothing is downloaded for it until a
+  `c_to_rust` target is built.
 
 ## 0.7.1 — WEB to Rust translator (atlas-v0.3.7)
 

@@ -4,6 +4,19 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
+## 0.7.1 — WEB to Rust translator (atlas-v0.3.7)
+
+`//lean:atlas.bzl` now pins Atlas 0.3.7 (`atlas-v0.3.7`), which adds a
+translator from WEB, Knuth's literate Pascal, to safe Rust. Every module that
+Atlas 0.3.6 had is unchanged.
+
+- `Web.Tangle` is TANGLE, and `Web.Change` applies change files.
+- `PascalH.Parse` reads the Pascal, and `PascalH.Lower` lowers it to a Rust
+  syntax tree.
+- `Web.toRust` (in `Web.ToRust`) joins them: a WEB program and its change files
+  in, a Rust source file in JSON form out. A construct it does not understand is
+  an error, not a stub.
+
 ## 0.7.0 — TypeScript renderer fixes (atlas-v0.3.6)
 
 The built-in TypeScript renderer lives in the private Polyglot source and ships

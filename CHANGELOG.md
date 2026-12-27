@@ -4,6 +4,15 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
+## 0.8.1 — WEB macros keep their names (atlas-v0.3.8)
+
+`//lean:atlas.bzl` now pins Atlas 0.3.8 (`atlas-v0.3.8`). `Web.toRust` keeps the
+WEB macros that stand for a variable or a value, as methods: `link(p)` of
+`tex.web` was `self.mem[p as usize].hh_rh()` and is now `self.link(p)`, and
+`link(p):=q` is `self.set_link(p, q)`. Other macros are expanded as before.
+Each program is also read with every macro expanded, and a difference between
+the two is an error. The Rust text changes; what the program does stays.
+
 ## 0.8.0 — C and C++ programs to Rust (c-to-rust-v0.1.0)
 
 - **`c_to_rust`** (`//rules/c:to_rust.bzl`) translates a whole C or C++ program to

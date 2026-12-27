@@ -9,8 +9,17 @@ published bazel-registry entries.
 - **Breaking: the `aion` names are now `gnomon`.** `aion_spec`, `aion_emit`,
   the emit toolchains, the providers and the files they load from
   (`polyglot/aion.bzl`, `rules/aion.bzl`) are renamed, with no aliases. No
-  release has this yet; 0.7.1 and 0.8.0 were made from 0.7.0 and keep the `aion`
+  release has this yet; 0.7.1 to 0.8.1 were made from 0.7.0 and keep the `aion`
   names.
+
+## 0.8.1 — WEB macros keep their names (atlas-v0.3.8)
+
+`//lean:atlas.bzl` now pins Atlas 0.3.8 (`atlas-v0.3.8`). `Web.toRust` keeps the
+WEB macros that stand for a variable or a value, as methods: `link(p)` of
+`tex.web` was `self.mem[p as usize].hh_rh()` and is now `self.link(p)`, and
+`link(p):=q` is `self.set_link(p, q)`. Other macros are expanded as before.
+Each program is also read with every macro expanded, and a difference between
+the two is an error. The Rust text changes; what the program does stays.
 
 ## 0.8.0 — C and C++ programs to Rust (c-to-rust-v0.1.0)
 

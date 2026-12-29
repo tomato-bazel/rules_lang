@@ -1,47 +1,26 @@
-load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
-load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
-load("@stardoc//stardoc:stardoc.bzl", "stardoc")
+load("@rules_readme//readme:module.bzl", "api_docs", "module_readme")
 
-package(default_visibility = ["//visibility:public"])
-
-# Reference docs are stardoc-generated *and* committed to source. The diff_test
-# gates assert the committed .md matches what stardoc produces from the .bzl
-# docstrings; CI fails if a rule changes without `bazel run //docs:update`.
-# (Pattern from rules_lean / rules_rust / rules_python.)
-
-stardoc(
-    name = "gnomon_doc",
-    out = "gnomon.md.generated",
-    input = "//polyglot:gnomon.bzl",
-    deps = ["//polyglot:gnomon_bzl"],
-)
-
-stardoc(
-    name = "sql_doc",
-    out = "sql.md.generated",
-    input = "//polyglot:sql.bzl",
-    deps = ["//polyglot:sql_bzl"],
-)
-
-diff_test(
-    name = "gnomon_doc_up_to_date",
-    file1 = "gnomon.md",
-    file2 = ":gnomon_doc",
-)
-
-diff_test(
-    name = "sql_doc_up_to_date",
-    file1 = "sql.md",
-    file2 = ":sql_doc",
-)
-
-# `bazel run //docs:update` regenerates gnomon.md + sql.md in the source tree.
-# Run after changing any rule docstring.
-sh_binary(
+# bazel run //docs:update writes these pages from the docstrings.
+api_docs(
     name = "update",
-    srcs = ["update.sh"],
-    data = [
-        ":gnomon_doc",
-        ":sql_doc",
-    ],
+    docs = {
+        "gnomon.md": [
+            "//polyglot:gnomon.bzl",
+            "//polyglot:gnomon_bzl",
+        ],
+        "sql.md": [
+            "//polyglot:sql.bzl",
+            "//polyglot:sql_bzl",
+        ],
+    },
+)
+
+# The README is generated: edit README.md.tmpl, then bazel run //docs:module_readme.write.
+module_readme(
+    name = "module_readme",
+    api = {
+        "gnomon.md": "`gnomon_emit_toolchain`, `gnomon_spec`, `GnomonEmitToolchainInfo`, `GnomonSpecInfo`, `gnomon_emit` and more",
+        "sql.md": "`sql_ast_library`, `sql_catalog_library`, `sql_library`, `SqlAstInfo`, `SqlCatalogInfo` and more",
+    },
+    template = "README.md.tmpl",
 )

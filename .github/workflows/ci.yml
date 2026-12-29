@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 # NOTE ON COST — read before adding a job here.
 #
@@ -33,41 +32,18 @@ on:
 # runs. `timeout-minutes` is set ~3x the cold number so a slow fetch reports as a
 # slow job rather than a mystery failure.
 
-jobs:
-  # Fast gate: the stardoc-generated reference docs must match the .bzl
-  # docstrings. `bazel run //docs:update` regenerates gnomon.md + sql.md; the
-  # diff_tests fail if someone changed a rule without doing so.
-  #
-  # Not actually fast on a cold cache — see the note above.
-  test:
-    name: bazel test //docs/...
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: bazel-contrib/setup-bazel@0.10.0
-        with:
-          bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}-${{ matrix.os }}
-          repository-cache: true
-      - run: bazel test //docs/... --test_output=errors
+permissions:
+  contents: read
 
-  buildifier:
-    name: buildifier lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: install buildifier
-        run: |
-          curl -fsSL -o /usr/local/bin/buildifier \
-            https://github.com/bazelbuild/buildtools/releases/download/v7.3.1/buildifier-linux-amd64
-          chmod +x /usr/local/bin/buildifier
-      - run: buildifier --mode=check --lint=warn -r .
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+    with:
+      targets: //docs/...
 
   # End-to-end: compile a trivial Lean module against //lean:atlas, which fetches
   # the per-arch olean tarball from this repo's GitHub releases. This is the check
@@ -115,3 +91,13 @@ jobs:
           test "$(uname -s)" = "$EXPECTED_SYSTEM"
           test "$(uname -m)" = "$EXPECTED_ARCH"
           bazel test //smoke/... //lean/... --test_output=errors --show_result=1
+
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}

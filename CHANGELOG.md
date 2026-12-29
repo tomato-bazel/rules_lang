@@ -9,8 +9,20 @@ published bazel-registry entries.
 - **Breaking: the `aion` names are now `gnomon`.** `aion_spec`, `aion_emit`,
   the emit toolchains, the providers and the files they load from
   (`polyglot/aion.bzl`, `rules/aion.bzl`) are renamed, with no aliases. No
-  release has this yet; 0.7.1 to 0.8.1 were made from 0.7.0 and keep the `aion`
+  release has this yet; 0.7.1 to 0.9.0 were made from 0.7.0 and keep the `aion`
   names.
+
+## 0.9.0 — Lean 4.36, and a WEB program's commentary as rustdoc (atlas-v0.3.9)
+
+- **Lean 4.36.0** (was 4.30.0-rc2), and rules_lean 0.7.4. Compiled Lean modules load
+  only in the version that wrote them, so a consumer of `//lean:atlas` must move its own
+  `lean-toolchain` to `leanprover/lean4:v4.36.0` together with this release.
+- `//lean:atlas.bzl` now pins Atlas 0.3.9 (`atlas-v0.3.9`). `Web.toRust` turns the
+  commentary of a WEB program into documentation, with section numbers, and makes each
+  part of the program (`@*`) a module, such as `part_09_dynamic_memory_allocation`. The
+  struct, the record types and the trait `External` stay outside the modules. What the
+  translated program does stays.
+- The `aion_*` rules keep their names.
 
 ## 0.8.1 — WEB macros keep their names (atlas-v0.3.8)
 

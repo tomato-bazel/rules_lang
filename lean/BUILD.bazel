@@ -28,7 +28,7 @@ config_setting(
 # The polyglot atlas, exposed as LeanInfo with NO recompile. The arch-matching
 # olean is fetched from this repo's GitHub releases (//lean:atlas.bzl).
 # Consumers `deps = ["@rules_lang//lean:atlas"]` to reach Polyglot.* as compiled
-# oleans under the pinned v4.30.0-rc2 toolchain.
+# oleans under the pinned v4.36.0 toolchain.
 #
 # TWO platforms are published, and the pair is not arbitrary: linux_x86_64 is
 # what CI runs on and darwin_arm64 is what developers run on. There is NO

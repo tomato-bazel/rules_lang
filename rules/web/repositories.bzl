@@ -36,8 +36,8 @@ def _web_to_rust_impl(_ctx):
     # atlas of the same release, whose output uses the macros of `pascal_rt`.
     http_archive(
         name = "polyglot_web_to_rust",
-        url = "https://github.com/tomato-bazel/rules_lang/releases/download/web-to-rust-v0.1.0/polyglot_web_to_rust.zip",
-        sha256 = "6d8bb8e2326aaf4a0fab1e7f5444fe441479b6b79546e2795eeaa7fca606a56e",
+        url = "https://github.com/tomato-bazel/rules_lang/releases/download/web-to-rust-v0.2.0/polyglot_web_to_rust.zip",
+        sha256 = "44186cedf52ec0b47e95dbce5a76b48abebe0faeb5147b5621b71363d4219d9d",
         build_file_content = _BUILD,
     )
 

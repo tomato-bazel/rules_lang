@@ -12,6 +12,21 @@ published bazel-registry entries.
   release has this yet; 0.7.1 to 0.9.0 were made from 0.7.0 and keep the `aion`
   names.
 
+## 0.10.0 — Types for the integers of a WEB program, and modules by topic (atlas-v0.3.10)
+
+- `//lean:atlas.bzl` now pins Atlas 0.3.10 (`atlas-v0.3.10`). `Web.toRust` gives a type to
+  each quantity that a program keeps apart: of `tex.web` a `Pointer`, a `Scaled`, a `CurCmd`
+  and others, which were `i32`. They are printed as `pub struct Pointer(pub i32)` with
+  `index!(Pointer)`, a macro of the runtime library. The program with the types taken away
+  must be the one without them, or the translation is refused.
+- **`//rules/web:repositories.bzl`** is new. Its extension `web_to_rust` has the Rust sources
+  that go with the translator: `json_to_rust`, the runtime library `pascal_rt`, and `regroup`,
+  which groups a translated program by topic, with a structure for the variables that belong
+  together. Nothing is downloaded before one of them is built.
+- `c_to_rust` 0.2.0: `outside.kinds` of `lower` has the types of the program around the C that
+  are a number with a name.
+- The `aion_*` rules keep their names.
+
 ## 0.9.0 — Lean 4.36, and a WEB program's commentary as rustdoc (atlas-v0.3.9)
 
 - **Lean 4.36.0** (was 4.30.0-rc2), and rules_lean 0.7.4. Compiled Lean modules load

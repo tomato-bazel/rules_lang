@@ -9,7 +9,7 @@ published bazel-registry entries.
 - **Breaking: the `aion` names are now `gnomon`.** `aion_spec`, `aion_emit`,
   the emit toolchains, the providers and the files they load from
   (`polyglot/aion.bzl`, `rules/aion.bzl`) are renamed, with no aliases. No
-  release has this yet; 0.7.1 to 0.9.0 were made from 0.7.0 and keep the `aion`
+  release has this yet; 0.7.1 to 0.10.0 were made from 0.7.0 and keep the `aion`
   names.
 
 ## 0.10.0 — Types for the integers of a WEB program, and modules by topic (atlas-v0.3.10)

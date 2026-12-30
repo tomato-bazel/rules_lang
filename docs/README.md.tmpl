@@ -10,7 +10,7 @@ atlas artifacts from this public repository; they need no private source token.
 
 ## Use the published module
 
-Add `bazel_dep(name = "rules_lang", version = "0.9.0")` to `MODULE.bazel` and use
+Add `bazel_dep(name = "rules_lang", version = "0.10.0")` to `MODULE.bazel` and use
 these registries in the workspace `.bazelrc`:
 
 ```text
@@ -18,7 +18,7 @@ common --registry=https://registry.tbzl.dev/
 common --registry=https://bcr.bazel.build/
 ```
 
-The wrapper pins atlas `0.3.9` and its Lean version. Supported atlas platforms are
+The wrapper pins atlas `0.3.10` and its Lean version. Supported atlas platforms are
 Linux x86_64 and macOS arm64. Linux arm64 is explicitly unsupported. Changing the
 Lean toolchain independently can make the imported `.olean` files unloadable.
 Executable imports use the upstream rules_lean runtime dependency fix; consumers
@@ -39,6 +39,8 @@ need no root-only override.
 - `rules/c/`: C AST, LLVM-IR, and comparison rule definitions. Instantiating tool
   rules also requires the corresponding producer-provided executables; the public
   definitions do not disclose or package every private Rust tool.
+- `rules/web/repositories.bzl`: the Rust sources that go with `Web.toRust`, which are the
+  printer, the tool that groups a program by topic, and the runtime library.
 - `rules/c/to_rust.bzl`: `c_to_rust`, whole C and C++ programs as Rust without
   `unsafe`. It works on every platform that Node has, and needs no C toolchain.
 - `proto/` and `tools/emit/`: protobuf interchange and emit-manifest packaging.

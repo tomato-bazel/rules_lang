@@ -4,6 +4,25 @@ All notable changes to rules_lang. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers mirror the
 published bazel-registry entries.
 
+## 0.11.0 — A `goto` out of a routine is a `Result`, and methods that take structures (atlas-v0.3.11)
+
+- `//lean:atlas.bzl` now pins Atlas 0.3.11 (`atlas-v0.3.11`). `Web.toRust` turns a `goto` out
+  of a routine, such as the `jump_out` of `tex.web`, into a `Result<T, Exit>` that each caller
+  hands on with `?`. A routine that never returns, such as `overflow`, goes up as a value
+  (`Exit::Overflow(s, n)`) and runs in the generated `go_on` when its callers are gone. The
+  program with this undone must be the one without it, or the translation is refused.
+- **Breaking: a translated program starts with its method `run`**, as in `tex.run()`, where it
+  was `pascal_rt::run(&mut tex, Tex::main_program, Tex::entry)`. `pascal_rt` has no `run` and
+  no `exit_to` now. A program with translated C between its routines starts with
+  `pascal_rt::run_across(Exit::Label(0), |exit| tex.go_on(exit))`: an exit still unwinds
+  through the C.
+- `regroup`: a routine that reaches two or three structures becomes a method of one of them
+  and takes the others as parameters. It stayed a method of the whole program before. Plans
+  need no change.
+- `c_to_rust` 0.3.0: a call of a routine of the program around the C that returns a
+  `Result<T, X>` goes through `pascal_rt::across`.
+- The `aion_*` rules keep their names.
+
 ## 0.10.0 — Types for the integers of a WEB program, and modules by topic (atlas-v0.3.10)
 
 - `//lean:atlas.bzl` now pins Atlas 0.3.10 (`atlas-v0.3.10`). `Web.toRust` gives a type to

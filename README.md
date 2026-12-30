@@ -1,8 +1,24 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_lang
 
 Public Bazel rules for Polyglot language tooling. The canonical engine and AST
 source remain private in `mattmarshall/polyglot`. Consumers load compiled Lean
 atlas artifacts from this public repository; they need no private source token.
+
+## Install
+
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
+
+```
+common --registry=https://registry.tbzl.dev/
+common --registry=https://bcr.bazel.build/
+```
+
+Then in `MODULE.bazel`:
+
+```starlark
+bazel_dep(name = "rules_lang", version = "0.9.0")
+```
 
 ## Use the published module
 
@@ -72,3 +88,8 @@ SHA256 checksums together, keep its Lean toolchain compatible, and run native
 smoke builds before publishing a new wrapper version through tbzl. Never replace
 published archive bytes or rewrite an existing registry version. The source
 repository, atlas tag, wrapper version, and registry entry are separate identities.
+
+## API reference
+
+- [`gnomon.md`](docs/gnomon.md): `gnomon_emit_toolchain`, `gnomon_spec`, `GnomonEmitToolchainInfo`, `GnomonSpecInfo`, `gnomon_emit` and more
+- [`sql.md`](docs/sql.md): `sql_ast_library`, `sql_catalog_library`, `sql_library`, `SqlAstInfo`, `SqlCatalogInfo` and more

@@ -28,8 +28,8 @@ bazel_dep(name = "rules_python", version = "1.7.0")
 bazel_dep(name = "rules_proto", version = "7.1.0")
 bazel_dep(name = "protobuf", version = "33.4")
 
-# Reference docs (stardoc) — dev-only.
-bazel_dep(name = "stardoc", version = "0.7.2", dev_dependency = True)
+# Dev-only: generates README.md and docs/.
+bazel_dep(name = "rules_readme", version = "0.0.5", dev_dependency = True)
 
 # Hermetic Lean toolchain pinned to the version the atlas olean was built with
 # (leanprover/lean4:v4.36.0) — Lean rejects a mismatched olean at load.

@@ -17,8 +17,8 @@ def _c_to_rust_impl(_ctx):
     # The reader is a part of private mattmarshall/polyglot, packed for this release.
     http_archive(
         name = "polyglot_c_to_rust",
-        url = "https://github.com/tomato-bazel/rules_lang/releases/download/c-to-rust-v0.1.0/polyglot_c_to_rust.zip",
-        sha256 = "ff0fb75ab5cc6ec2f5a54f3f727ee6fc823529daaf15b225ca3c5b5e14bd4298",
+        url = "https://github.com/tomato-bazel/rules_lang/releases/download/c-to-rust-v0.2.0/polyglot_c_to_rust.zip",
+        sha256 = "f68ff3a937e112aab22d148ce38dff0ac49e611e125e683eadd6af3c19a6ed57",
         build_file_content = _READER_BUILD,
     )
 

@@ -27,13 +27,13 @@ def _atlas_ext_impl(_ctx):
     http_archive(
         name = "polyglot_atlas_linux_x86_64",
         url = _BASE + "/polyglot_atlas-linux_x86_64.tar.gz",
-        sha256 = "1996db6e664bfcb92fdbb07f4e5ef2340d213120da93ec12225b4ffd733340fa",
+        sha256 = "90361d8c190335be5e7908b98e71748beb14e83836abceb7548e040532c4582f",
         build_file_content = _ATLAS_BUILD,
     )
     http_archive(
         name = "polyglot_atlas_darwin_arm64",
         url = _BASE + "/polyglot_atlas-darwin_arm64.tar.gz",
-        sha256 = "aa724186fd56dc1ef6b03a6c005a07dc68b91db65f9eca000bf201be5cdcec0b",
+        sha256 = "d3dcc3875eaf5b6ebb581befa9123d7c2cec2072a33558ed52b1b591c55407d3",
         build_file_content = _ATLAS_BUILD,
     )
 

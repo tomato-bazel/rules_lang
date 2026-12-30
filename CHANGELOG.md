@@ -11,6 +11,7 @@ published bazel-registry entries.
   (`polyglot/aion.bzl`, `rules/aion.bzl`) are renamed, with no aliases. No
   release has this yet; 0.7.1 to 0.11.0 were made from 0.7.0 and keep the `aion`
   names.
+
 ## 0.11.0 — A `goto` out of a routine is a `Result`, and methods that take structures (atlas-v0.3.11)
 
 - `//lean:atlas.bzl` now pins Atlas 0.3.11 (`atlas-v0.3.11`). `Web.toRust` turns a `goto` out

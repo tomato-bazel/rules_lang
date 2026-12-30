@@ -21,7 +21,7 @@ filegroup(
 # the Rust renderer and checked-emission APIs. The public provenance manifest
 # records the private source revision, Lean compiler, platforms, and checksums.
 # Keep explicit tomato-bazel URLs and immutable release bytes.
-_BASE = "https://github.com/tomato-bazel/rules_lang/releases/download/atlas-v0.3.9"
+_BASE = "https://github.com/tomato-bazel/rules_lang/releases/download/atlas-v0.3.10"
 
 def _atlas_ext_impl(_ctx):
     http_archive(

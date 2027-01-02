@@ -9,8 +9,23 @@ published bazel-registry entries.
 - **Breaking: the `aion` names are now `gnomon`.** `aion_spec`, `aion_emit`,
   the emit toolchains, the providers and the files they load from
   (`polyglot/aion.bzl`, `rules/aion.bzl`) are renamed, with no aliases. No
-  release has this yet; 0.7.1 to 0.11.0 were made from 0.7.0 and keep the `aion`
+  release has this yet; 0.7.1 to 0.12.0 were made from 0.7.0 and keep the `aion`
   names.
+
+## 0.12.0 — Records with variants are plain structures (atlas-v0.3.12)
+
+- `//lean:atlas.bzl` now pins Atlas 0.3.12 (`atlas-v0.3.12`). `Web.toRust` turns a record with
+  variants, such as the `memory_word` of `tex.web`, into a `struct` with the fields of one
+  variant that covers it. The fields of the other variants are methods that read and write the
+  same bits. It was an array of bytes with methods for every field. A record that no variant
+  covers, or that is not 1, 2, 4 or 8 bytes long, still is one. Files that hold such records
+  have the same bytes as before.
+- **Breaking: Rust around a translated program that uses such a field** writes `word.hh.rh`
+  where it wrote `word.hh_rh()` and `word.set_hh_rh(v)`. The methods of the fields of the other
+  variants keep their names, such as `word.int()`. Inside a structure they are reached through
+  it: `word.hh.b0()`, which was `word.hh_b0()`.
+- `web_to_rust` 0.2.1: comments only.
+- The `aion_*` rules keep their names.
 
 ## 0.11.0 — A `goto` out of a routine is a `Result`, and methods that take structures (atlas-v0.3.11)
 

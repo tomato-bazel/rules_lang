@@ -17,7 +17,7 @@ common --registry=https://bcr.bazel.build/
 Then in `MODULE.bazel`:
 
 ```starlark
-bazel_dep(name = "rules_lang", version = "0.11.0")
+bazel_dep(name = "rules_lang", version = "0.12.0")
 ```
 
 ## Use the published module
